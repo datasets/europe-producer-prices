@@ -1,0 +1,574 @@
+{
+  "name": "europe-producer-prices",
+  "title": "Producer Prices by European Country, Monthly",
+  "description": "EU factories and energy producers charge 13% more than a year ago, the fastest rise since early 2023. Energy is up 36%, manufactured goods 9%. Producer prices in 36 European countries, month by month, for most since 2000.",
+  "keywords": [
+    "producer prices",
+    "PPI Europe",
+    "factory gate prices",
+    "industrial prices",
+    "energy prices",
+    "inflation",
+    "Eurostat producer prices"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, Producer prices in industry, domestic market, monthly (sts_inppd_m)",
+      "path": "https://doi.org/10.2908/STS_INPPD_M"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 125,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "monthly": {
+          "key": [
+            "month",
+            "country_code"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "monthly",
+      "path": "data/monthly.csv",
+      "title": "Producer prices by month and country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "country_code"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "First day of the month."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code (GR for Greece). EU27 is the European Union, EA21 the euro area with its 21 members."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or area."
+          },
+          {
+            "name": "producer_prices",
+            "type": "number",
+            "description": "What mines, factories and energy and water suppliers charge buyers in their own country, without VAT. Index, average of 2021 = 100."
+          },
+          {
+            "name": "manufactured_goods",
+            "type": "number",
+            "description": "The same for factories only, fuel refining included."
+          },
+          {
+            "name": "energy",
+            "type": "number",
+            "description": "The same for energy: electricity, gas, coal, oil and fuels. Blank where Eurostat has no figure."
+          },
+          {
+            "name": "producer_prices_change_12_months",
+            "type": "number",
+            "description": "Change in producer prices on the same month a year before, percent."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "eu-energy-goods",
+      "title": "Energy prices charged by EU producers are climbing back towards their 2022 peak",
+      "description": "Producer prices in the EU, 2021 = 100, by month since 2000. Goods are the products of factories, fuel refining included. Not adjusted for season.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "filter": "datum.country_code == 'EU27'"
+          },
+          {
+            "calculate": "isDate(datum.month) ? datum.month : toDate(datum.month + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.energy) && datum.energy !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.energy)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#8b929d"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "domain": [
+                    0,
+                    220
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Energy, 2021 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "isValid(datum.manufactured_goods) && datum.manufactured_goods !== ''"
+              },
+              {
+                "calculate": "toNumber(datum.manufactured_goods)*(1)",
+                "as": "v"
+              }
+            ],
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.6,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "domain": [
+                    0,
+                    220
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Manufactured goods, 2021 = 100",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.energy)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Energy ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "domain": [
+                    0,
+                    220
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == datum.last"
+              },
+              {
+                "calculate": "toNumber(datum.manufactured_goods)*(1)",
+                "as": "v"
+              },
+              {
+                "calculate": "'Goods ' + format(datum.v,'.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "left",
+              "dx": 5
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "2021 = 100",
+                  "tickCount": 5,
+                  "format": "d"
+                },
+                "scale": {
+                  "zero": true,
+                  "domain": [
+                    0,
+                    220
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "by-country",
+      "title": "Producer prices rose 21% in a year in Italy, 8% in Germany and hardly at all in Switzerland",
+      "description": "Change in producer prices from October 2025 to October 2026, in each country's own currency. Albania is left out: its figures stop in September.",
+      "resources": [
+        "monthly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 640,
+        "transform": [
+          {
+            "calculate": "isDate(datum.month) ? utcFormat(datum.month,'%Y-%m-%d') : toString(datum.month)",
+            "as": "day"
+          },
+          {
+            "filter": "datum.day == '2026-10-01' && indexof([\"EA21\", \"AL\"], datum.country_code) < 0"
+          },
+          {
+            "calculate": "toNumber(datum.producer_prices_change_12_months)",
+            "as": "ch"
+          },
+          {
+            "calculate": "replace((datum.v >= 0.5 ? '+' : datum.v <= -0.5 ? '−' : '') + format(abs(datum.ch),'.0f'),'-','−') + '%'",
+            "as": "lab"
+          },
+          {
+            "calculate": "max(datum.ch,0)",
+            "as": "pos"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Ukraine",
+                  "Turkey",
+                  "Ireland",
+                  "Bulgaria",
+                  "Italy",
+                  "Spain",
+                  "Lithuania",
+                  "Greece",
+                  "Norway",
+                  "Denmark",
+                  "Romania",
+                  "Belgium",
+                  "European Union",
+                  "Serbia",
+                  "Netherlands",
+                  "Sweden",
+                  "Croatia",
+                  "Portugal",
+                  "Poland",
+                  "Hungary",
+                  "Austria",
+                  "France",
+                  "Germany",
+                  "Finland",
+                  "Cyprus",
+                  "Slovakia",
+                  "Moldova",
+                  "North Macedonia",
+                  "Slovenia",
+                  "Czechia",
+                  "Latvia",
+                  "Estonia",
+                  "Malta",
+                  "Switzerland",
+                  "Luxembourg",
+                  "Montenegro"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change on a year before",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -6,
+                    44
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "indexof([\"European Union\", \"Italy\", \"Germany\"], datum.country) >= 0",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "lab",
+                  "type": "nominal",
+                  "title": "% change on a year before"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Ukraine",
+                  "Turkey",
+                  "Ireland",
+                  "Bulgaria",
+                  "Italy",
+                  "Spain",
+                  "Lithuania",
+                  "Greece",
+                  "Norway",
+                  "Denmark",
+                  "Romania",
+                  "Belgium",
+                  "European Union",
+                  "Serbia",
+                  "Netherlands",
+                  "Sweden",
+                  "Croatia",
+                  "Portugal",
+                  "Poland",
+                  "Hungary",
+                  "Austria",
+                  "France",
+                  "Germany",
+                  "Finland",
+                  "Cyprus",
+                  "Slovakia",
+                  "Moldova",
+                  "North Macedonia",
+                  "Slovenia",
+                  "Czechia",
+                  "Latvia",
+                  "Estonia",
+                  "Malta",
+                  "Switzerland",
+                  "Luxembourg",
+                  "Montenegro"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "pos",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change on a year before",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -6,
+                    44
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
