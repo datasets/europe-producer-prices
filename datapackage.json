@@ -383,7 +383,7 @@
             "as": "ch"
           },
           {
-            "calculate": "replace((datum.v >= 0.5 ? '+' : datum.v <= -0.5 ? '−' : '') + format(abs(datum.ch),'.0f'),'-','−') + '%'",
+            "calculate": "replace((datum.ch >= 0.5 ? '+' : datum.ch <= -0.5 ? '−' : '') + format(abs(datum.ch),'.0f'),'-','−') + '%'",
             "as": "lab"
           },
           {
