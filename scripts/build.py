@@ -43,6 +43,6 @@ for g, (code, name) in sorted(GEO.items(), key=lambda t: (t[1][0] not in ("EU27"
     assert all(num(b) - num(a) == 1 for a, b in zip(k, k[1:])) and all(1 < v < 3000 for x in X.values() for v in x.values()), ("month missing or not plausible", g)
     assert abs(sum(s[f"2021-{i:02d}"] for i in range(1, 13)) / 12 - 100) < 1.5, ("base year changed", g)
     if live: assert (datetime.date.today() - datetime.date.fromisoformat(k[-1] + "-01")).days <= (125 if code in ("EU27", "EA21", "DE", "FR", "IT", "ES", "PL") else 400), ("source has stopped", g, k[-1])
-    for i, m in enumerate(k): rows.append({"month": m + "-01", "country_code": code, "country": name, **{t: f"{X[t][m]:.1f}" if m in X[t] else "" for t in TABLES}, "producer_prices_change_12_months": f"{100 * s[m] / s[k[i - 12]] - 100:.1f}" if i > 11 else ""})
+    for i, m in enumerate(k): rows.append({"month": m + "-01", "country_code": code, "country": name, **{t: f"{X[t][m]:.1f}" if m in X[t] else "" for t in TABLES}, "producer_prices_change_12_months": f"{100 * s[m] / s[k[i - 12]] - 100:.2f}" if i > 11 else ""})
 with open(ROOT / "data" / "monthly.csv", "w", newline="") as h: w = csv.DictWriter(h, list(rows[0]), lineterminator="\n"); w.writeheader(); w.writerows(rows)
 print(len(rows), "rows,", len(GEO), "areas, to", max(x["month"] for x in rows))

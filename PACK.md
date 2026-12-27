@@ -11,12 +11,12 @@ factcheck: independent agent, 27 December 2026
 
 Page: https://datahub.io/core/europe-producer-prices
 
-Hook: EU producers charge 13% more than a year ago.
+Hook: EU producers charged 13% more at home in October 2026 than a year before.
 
 One line: Producer prices in 36 European countries, month by month.
 
 Post (own channels):
-- EU factories and energy producers charge 13% more than a year ago, the fastest rise since early 2023. Energy is up 36%, manufactured goods 9%. Producer prices by country and month: https://datahub.io/core/europe-producer-prices
+- EU factories and energy suppliers charged 13% more at home in October 2026 than a year before, the fastest rise since early 2023. Energy was up 36%, manufactured goods 9%. Producer prices by country and month: https://datahub.io/core/europe-producer-prices
 
 Credit: Source: Eurostat.
 
@@ -27,7 +27,7 @@ Companion story angle: Will the jump in producer prices reach the shops?
 ## bluesky
 
 ```
-EU factories and energy producers charge 13% more than a year ago, the fastest rise since early 2023. Energy is up 36%, manufactured goods 9%. Producer prices by country and month: {link}
+EU factories and energy suppliers charged 13% more at home in October 2026 than a year before, the fastest rise since early 2023. Energy was up 36%, manufactured goods 9%. Producer prices by country and month: {link}
 ```
 
 approve:

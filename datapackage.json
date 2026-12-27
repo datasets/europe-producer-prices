@@ -1,7 +1,7 @@
 {
   "name": "europe-producer-prices",
   "title": "Producer Prices by European Country, Monthly",
-  "description": "EU factories and energy producers charge 13% more than a year ago, the fastest rise since early 2023. Energy is up 36%, manufactured goods 9%. Producer prices in 36 European countries, month by month, for most since 2000.",
+  "description": "EU factories and energy suppliers charged 13% more at home in October 2026 than a year before, the fastest rise since early 2023. Energy was up 36%, manufactured goods 9%. Producer prices in 36 European countries, month by month, for most since 2000.",
   "keywords": [
     "producer prices",
     "PPI Europe",
@@ -84,7 +84,7 @@
           {
             "name": "energy",
             "type": "number",
-            "description": "The same for energy: electricity, gas, coal, oil and fuels. Blank where Eurostat has no figure."
+            "description": "The same for energy: electricity, gas, coal, oil, fuels and water supply. Blank where Eurostat has no figure."
           },
           {
             "name": "producer_prices_change_12_months",
@@ -166,10 +166,7 @@
                 },
                 "scale": {
                   "zero": true,
-                  "domain": [
-                    0,
-                    220
-                  ]
+                  "nice": true
                 }
               },
               "tooltip": [
@@ -224,10 +221,7 @@
                 },
                 "scale": {
                   "zero": true,
-                  "domain": [
-                    0,
-                    220
-                  ]
+                  "nice": true
                 }
               },
               "tooltip": [
@@ -289,10 +283,7 @@
                 },
                 "scale": {
                   "zero": true,
-                  "domain": [
-                    0,
-                    220
-                  ]
+                  "nice": true
                 }
               },
               "text": {
@@ -344,10 +335,7 @@
                 },
                 "scale": {
                   "zero": true,
-                  "domain": [
-                    0,
-                    220
-                  ]
+                  "nice": true
                 }
               },
               "text": {
